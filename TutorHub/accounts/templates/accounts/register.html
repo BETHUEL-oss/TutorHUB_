@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Enroll - TutorHub{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[90vh] px-4 py-12">
+    <div class="max-w-xl w-full">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+
+            <div class="bg-slate-800 p-10 text-center border-b-4 border-amber-500">
+                <div class="inline-block p-3 bg-amber-500 rounded-2xl mb-4 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path d="M12 14l9-5-9-5-9 5 9 5z" />
+                        <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
+                    </svg>
+                </div>
+                <h1 class="text-4xl font-black text-white italic">Begin your <span class="text-amber-400">Journey</span></h1>
+                <p class="text-slate-400 text-sm mt-2 uppercase tracking-widest font-bold">New Student & Tutor Enrollment</p>
+            </div>
+
+            <form method="post" class="p-8 md:p-12 space-y-6">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 gap-6">
+                    {% for field in form %}
+                        <div class="flex flex-col">
+                            <label class="text-sm font-black text-slate-700 uppercase tracking-tight mb-2 ml-1">
+                                {{ field.label }}
+                            </label>
+
+                            {# Special styling for the Role Choice (user_type) #}
+                            {% if field.name == "user_type" %}
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {{ field }}
+                                </div>
+                                <p class="text-xs text-slate-400 mt-2 italic">Select 'Tutor' to create lessons, or 'Student' to start learning.</p>
+                            {% else %}
+                                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl focus-within:ring-2 focus-within:ring-amber-500 focus-within:border-amber-500 transition-all">
+                                    {{ field }}
+                                </div>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <p class="mt-1 text-xs text-red-600 font-bold">{{ field.errors.0 }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="pt-6">
+                    <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-amber-400 font-black py-5 rounded-2xl shadow-xl transform hover:-translate-y-1 transition-all uppercase tracking-widest text-lg">
+                        Create Account
+                    </button>
+                </div>
+
+                <div class="mt-8 text-center pt-6 border-t border-slate-100">
+                    <p class="text-slate-500 font-medium">
+                        Returning Scholar?
+                        <a href="{% url 'accounts:login' %}" class="text-amber-600 font-black hover:underline ml-1">Log in here</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ object.title }} - TutorHub{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8 px-4">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div>
+            <nav class="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">
+                <a href="{% url 'lessons:list' %}" class="hover:text-amber-600">Curriculum</a> / Module Details
+            </nav>
+            <h1 class="text-4xl font-black text-slate-800">{{ object.title }}</h1>
+            <p class="text-slate-500 font-medium mt-1">
+                Instructed by <span class="text-amber-600 font-bold">@{{ object.tutor.username }}</span>
+                • {{ object.created_at|date:"M d, Y" }}
+            </p>
+        </div>
+
+        {% if user == object.tutor %}
+        <div class="flex space-x-2">
+            <a href="{% url 'lessons:update' pk=object.pk %}" class="btn btn-sm bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">Edit</a>
+            <a href="{% url 'lessons:delete' pk=object.pk %}" class="btn btn-sm bg-red-50 text-red-600 border-red-100 hover:bg-red-100">Delete</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 space-y-8">
+            <div class="bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border-4 border-slate-800">
+                {% if object.video_url %}
+                    <div class="aspect-video w-full">
+                        <iframe src="{{ object.get_embed_url }}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                    </div>
+                {% elif object.video_file %}
+                    <video controls class="w-full aspect-video">
+                        <source src="{{ object.video_file.url }}" type="video/mp4">
+                    </video>
+                {% else %}
+                    <div class="aspect-video flex items-center justify-center bg-slate-800 text-slate-500 italic">
+                        No video content available for this lesson.
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm">
+                <h3 class="text-lg font-black text-slate-800 uppercase tracking-tight mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                    </svg>
+                    Lesson Overview
+                </h3>
+                <div class="text-slate-600 leading-relaxed">
+                    {{ object.description|linebreaks }}
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            {% if user.user_type|lower == 'student' %}
+            <div class="bg-amber-500 p-6 rounded-3xl shadow-lg shadow-amber-200 text-white">
+                <h3 class="font-black text-xl mb-2">Ready to Start?</h3>
+                <p class="text-amber-100 text-sm mb-6">Join the session to track your progress and take quizzes.</p>
+                <a href="{% url 'session:create' lesson_id=object.id %}" class="block w-full bg-white text-amber-600 text-center py-3 rounded-xl font-black uppercase tracking-widest hover:bg-slate-800 hover:text-amber-400 transition-all">
+                    Start Session
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                    <h3 class="font-black text-slate-700 uppercase text-sm tracking-widest">Assessments</h3>
+                    {% if user == object.tutor %}
+                    <a href="{% url 'quizzes:create' lesson_id=object.id %}" class="text-xs font-bold text-amber-600 hover:underline">+ New Quiz</a>
+                    {% endif %}
+                </div>
+
+                <div class="p-4">
+                    {% if object.quiz_set.all %}
+                        <ul class="space-y-3">
+                        {% for quiz in object.quiz_set.all %}
+                            <li class="group flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition">
+                                <a href="{% url 'quizzes:take' quiz_id=quiz.pk %}" class="font-bold text-slate-700 group-hover:text-amber-600">
+                                    {{ quiz.title }}
+                                </a>
+                                {% if user == object.tutor %}
+                                <div class="flex space-x-2 opacity-0 group-hover:opacity-100 transition">
+                                    <a href="{% url 'quizzes:update' pk=quiz.pk %}" class="text-xs text-slate-400 hover:text-slate-600">Edit</a>
+                                </div>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-slate-400 text-sm italic text-center py-4">No quizzes available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

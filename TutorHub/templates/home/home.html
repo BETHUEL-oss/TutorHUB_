@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - TutorHub Academic Portal{% endblock %}
+
+{% block content %}
+<div class="bg-slate-900 min-h-screen">
+    <div class="max-w-6xl mx-auto px-4 py-16">
+
+        <div class="text-center py-16 bg-slate-800 rounded-[3rem] shadow-2xl border-b-8 border-amber-500 relative overflow-hidden mb-16">
+            <div class="absolute inset-0 opacity-10 pointer-events-none">
+                <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#grid)" />
+                </svg>
+            </div>
+
+            <div class="relative z-10 px-6">
+                <h1 class="text-5xl md:text-7xl font-black text-white mb-6 italic tracking-tighter">
+                    Welcome to <span class="text-amber-400">TutorHub</span>
+                </h1>
+                <p class="text-xl text-slate-300 max-w-2xl mx-auto mb-10 font-medium leading-relaxed">
+                    The premier digital commons for scholars and educators. Master coding, design, and core academics through interactive modules and precision progress tracking.
+                </p>
+
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'accounts:register' %}" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-slate-900 px-8 py-4 rounded-2xl font-black uppercase tracking-widest transition-all transform hover:-translate-y-1 shadow-lg text-sm">
+                            Enroll Now
+                        </a>
+                        <a href="{% url 'accounts:login' %}" class="w-full sm:w-auto bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 px-8 py-4 rounded-2xl font-black uppercase tracking-widest transition-all text-sm">
+                            Portal Login
+                        </a>
+                    {% else %}
+                        <a href="{% url 'progress:dashboard' %}" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-slate-900 px-8 py-4 rounded-2xl font-black uppercase tracking-widest transition-all transform hover:-translate-y-1 shadow-lg text-sm">
+                            Go to Dashboard
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'lessons:list' %}" class="w-full sm:w-auto text-amber-400 font-bold hover:text-white transition px-8 py-4 uppercase tracking-widest text-sm">
+                        Browse Curriculum →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-16">
+            <div class="group bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300">
+                <div class="bg-amber-100 text-amber-600 w-12 h-12 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800 mb-3 tracking-tight italic">For Students</h2>
+                <p class="text-slate-600 leading-relaxed">Access premium lesson modules, track your mastery levels with live charts, and validate your skills through formal assessments.</p>
+            </div>
+
+            <div class="group bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300">
+                <div class="bg-slate-100 text-slate-600 w-12 h-12 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-slate-800 group-hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800 mb-3 tracking-tight italic">For Tutors</h2>
+                <p class="text-slate-600 leading-relaxed">Convert your lecture recordings into structured curricula. Manage your student roster and monitor class-wide performance metrics.</p>
+            </div>
+
+            <div class="group bg-white p-8 rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300">
+                <div class="bg-amber-500 text-white w-12 h-12 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800 mb-3 tracking-tight italic">Portal Assets</h2>
+                <p class="text-slate-600 leading-relaxed">Interactive session tracking, dynamic progress visualization, customized scholar profiles, and automated grading systems.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

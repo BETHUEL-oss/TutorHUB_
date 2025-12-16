@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Quiz - TutorHub{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-8 px-4">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <h1 class="text-3xl font-bold mb-2 text-blue-600">Create New Quiz</h1>
+        <p class="text-gray-600 mb-8">For lesson: <strong>{{ lesson.title }}</strong></p>
+
+        <form method="post" id="quiz-form">
+            {% csrf_token %}
+
+            <!-- Quiz Title -->
+            <div class="mb-8 p-6 bg-blue-50 rounded-lg border-2 border-blue-200">
+                <h2 class="text-xl font-semibold mb-4 text-blue-800">Quiz Information</h2>
+                {{ quiz_form.as_p }}
+            </div>
+
+            <!-- Questions Section -->
+            <div class="mb-8">
+                <h2 class="text-xl font-semibold mb-4 flex items-center">
+                    <span class="text-2xl mr-2">📝</span>
+                    Questions (Add at least 1 question)
+                </h2>
+
+                {{ formset.management_form }}
+
+                <div id="question-forms" class="space-y-6">
+                    {% for form in formset %}
+                    <div class="question-form p-6 bg-gray-50 rounded-lg border-2 border-gray-200 hover:border-blue-300 transition">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-gray-700">Question {{ forloop.counter }}</h3>
+                            {% if not forloop.first %}
+                            <label class="flex items-center text-red-600 cursor-pointer">
+                                {{ form.DELETE }}
+                                <span class="ml-2 text-sm">Remove</span>
+                            </label>
+                            {% endif %}
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Question Text:</label>
+                                {{ form.text }}
+                                {% if form.text.errors %}
+                                    <p class="text-red-600 text-sm mt-1">{{ form.text.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div class="md:col-span-3">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Correct Answer:</label>
+                                    {{ form.answer }}
+                                    {% if form.answer.errors %}
+                                        <p class="text-red-600 text-sm mt-1">{{ form.answer.errors.0 }}</p>
+                                    {% endif %}
+                                    <p class="text-xs text-gray-500 mt-1">Students must type this exact answer (case-insensitive)</p>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Order:</label>
+                                    {{ form.order }}
+                                    {% if form.order.errors %}
+                                        <p class="text-red-600 text-sm mt-1">{{ form.order.errors.0 }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {{ form.id }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if formset.non_form_errors %}
+                <div class="mt-4 p-4 bg-red-100 text-red-700 rounded-lg">
+                    {{ formset.non_form_errors }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-4 pt-6 border-t-2 border-gray-200">
+                <button type="submit" class="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition font-semibold shadow-md">
+                    ✓ Create Quiz
+                </button>
+                <a href="{% url 'lessons:detail' lesson.pk %}" class="bg-gray-500 text-white px-8 py-3 rounded-lg hover:bg-gray-600 transition font-semibold">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Auto-number questions
+document.addEventListener('DOMContentLoaded', function() {
+    const questionForms = document.querySelectorAll('.question-form');
+    questionForms.forEach((form, index) => {
+        const heading = form.querySelector('h3');
+        if (heading) {
+            heading.textContent = `Question ${index + 1}`;
+        }
+    });
+});
+</script>
+{% endblock %}

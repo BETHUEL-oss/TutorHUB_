@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Progress Report - TutorHub{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-12 px-4">
+    <div class="bg-white rounded-t-3xl border-x border-t border-slate-200 p-8 md:p-12 flex flex-col md:flex-row justify-between items-center gap-6 shadow-sm">
+        <div class="text-center md:text-left">
+            <h1 class="text-4xl font-black text-slate-800 tracking-tight">Full Academic <span class="text-amber-500 italic">Report</span></h1>
+            <p class="text-slate-400 font-bold uppercase tracking-widest text-xs mt-1">Official Student Record • TutorHub</p>
+        </div>
+
+        <div class="relative h-24 w-24 flex items-center justify-center rounded-full border-4 border-amber-500 bg-amber-50 shadow-inner">
+            <div class="text-center">
+                <span class="block text-2xl font-black text-slate-800">{{ progress_percentage }}%</span>
+                <span class="block text-[10px] font-bold text-amber-700 uppercase">Mastery</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-b-3xl border border-slate-200 shadow-2xl overflow-hidden">
+        <div class="bg-slate-800 px-8 py-4 flex items-center justify-between">
+            <h2 class="text-amber-400 font-black uppercase tracking-widest text-sm">Session History</h2>
+            <span class="text-slate-400 text-xs font-medium">{{ sessions|length }} Total Records</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200">
+                        <th class="px-8 py-4 text-xs font-black text-slate-500 uppercase tracking-tighter">Lesson Module</th>
+                        <th class="px-8 py-4 text-xs font-black text-slate-500 uppercase tracking-tighter">Date Enrollment</th>
+                        <th class="px-8 py-4 text-xs font-black text-slate-500 uppercase tracking-tighter text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for session in sessions %}
+                        <tr class="hover:bg-amber-50 transition-colors">
+                            <td class="px-8 py-5">
+                                <span class="block font-bold text-slate-800">{{ session.lesson.title }}</span>
+                                <span class="text-xs text-slate-400 font-medium">Instructor: @{{ session.lesson.tutor.username }}</span>
+                            </td>
+                            <td class="px-8 py-5 text-sm font-bold text-slate-500">
+                                {{ session.start_time|date:"M d, Y" }}
+                            </td>
+                            <td class="px-8 py-5 text-center">
+                                {% if session.completed %}
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-700 uppercase tracking-wider">
+                                        Completed
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-700 uppercase tracking-wider animate-pulse">
+                                        In Progress
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3" class="px-8 py-20 text-center">
+                                <p class="text-slate-400 italic">No academic sessions have been recorded for this account yet.</p>
+                                <a href="{% url 'lessons:list' %}" class="mt-4 inline-block text-amber-600 font-bold hover:underline">Browse Lessons →</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-8 flex justify-center">
+        <a href="{% url 'progress:dashboard' %}" class="text-slate-400 hover:text-slate-800 font-black uppercase tracking-widest text-xs flex items-center transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7" />
+            </svg>
+            Return to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - TutorHub{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+    <div class="border-b-4 border-amber-400 pb-4 mb-8 flex justify-between items-center">
+        <h1 class="text-4xl font-extrabold text-slate-800 tracking-tight">
+            Academic <span class="text-amber-600">Dashboard</span>
+        </h1>
+        <div class="text-right">
+            <span class="block text-sm font-bold text-slate-500 uppercase tracking-widest">Role</span>
+            <span class="badge badge-outline border-amber-500 text-amber-700 px-4 py-3">{{ user.user_type|title }}</span>
+        </div>
+    </div>
+
+    <div class="bg-slate-50 rounded-2xl p-6 md:p-10 shadow-inner border border-slate-200">
+
+        {# Logic Fix: Ensure user_type comparison is case-consistent #}
+        {% if user.user_type|lower == 'tutor' %}
+            <div class="flex items-center mb-6">
+                <div class="bg-amber-100 p-3 rounded-lg mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="id-12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">Your Curriculum</h2>
+            </div>
+
+            <div class="grid gap-4">
+                {% for lesson in lessons %}
+                    <div class="group bg-white border-l-8 border-amber-400 p-5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 flex justify-between items-center">
+                        <a href="{% url 'lessons:detail' lesson.pk %}" class="text-slate-700 group-hover:text-amber-700 text-lg font-bold">
+                            {{ lesson.title }}
+                        </a>
+                        <span class="text-slate-400 group-hover:translate-x-1 transition-transform">→</span>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-10 bg-white rounded-xl border-2 border-dashed border-slate-300">
+                        <p class="text-slate-500 mb-4 italic">Class is empty! No lessons created yet.</p>
+                        <a href="{% url 'lessons:create' %}" class="btn bg-amber-500 hover:bg-amber-600 border-none text-white">
+                            + Create First Lesson
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+
+        {% else %}
+            <div class="flex items-center mb-6">
+                <div class="bg-blue-100 p-3 rounded-lg mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800">Study Sessions</h2>
+            </div>
+
+            <div class="grid gap-4">
+                {% for session in sessions %}
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex flex-wrap justify-between items-center">
+                        <div>
+                            <a href="{% url 'lessons:detail' session.lesson.pk %}" class="text-slate-800 hover:text-blue-600 text-lg font-bold block">
+                                {{ session.lesson.title }}
+                            </a>
+                            <span class="text-xs text-slate-400 uppercase font-bold tracking-tighter">Lesson ID: #{{ session.lesson.pk }}</span>
+                        </div>
+                        <div class="mt-2 sm:mt-0">
+                            {% if session.completed %}
+                                <span class="badge bg-emerald-100 text-emerald-700 border-none font-bold p-3">✓ COMPLETED</span>
+                            {% else %}
+                                <span class="badge bg-amber-100 text-amber-700 border-none font-bold p-3 animate-pulse">⏳ IN PROGRESS</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-10 bg-white rounded-xl border-2 border-dashed border-slate-300">
+                        <p class="text-slate-500">You haven't joined any sessions yet.</p>
+                        <a href="{% url 'lessons:list' %}" class="text-amber-600 font-bold hover:underline">Find a Lesson →</a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="mt-10 text-center">
+                <a href="{% url 'progress:dashboard' %}" class="inline-flex items-center bg-slate-800 text-amber-400 px-8 py-4 rounded-full hover:bg-slate-900 transition-all shadow-lg font-black uppercase tracking-widest text-sm">
+                    View Report Card
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

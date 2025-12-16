@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Curriculum - TutorHub{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-10 px-4">
+
+    <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b-4 border-amber-500 pb-6">
+        <div>
+            <h1 class="text-5xl font-black text-slate-800 tracking-tighter">
+                Lesson <span class="text-amber-500 italic">Library</span>
+            </h1>
+            <p class="text-slate-500 font-medium mt-2 uppercase tracking-widest text-sm">Explore our academic modules</p>
+        </div>
+
+        {% if user.user_type|lower == 'tutor' %}
+            <div class="mt-4 md:mt-0">
+                <a href="{% url 'lessons:create' %}" class="inline-flex items-center bg-slate-800 text-amber-400 px-6 py-3 rounded-xl font-black uppercase tracking-widest text-sm shadow-lg hover:bg-slate-900 transition-all transform hover:-translate-y-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4" />
+                    </svg>
+                    New Module
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for lesson in object_list %}
+            <div class="group bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden flex flex-col">
+                <div class="h-3 bg-slate-800 group-hover:bg-amber-500 transition-colors"></div>
+
+                <div class="p-8 flex-grow">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="text-[10px] font-black bg-slate-100 text-slate-500 px-2 py-1 rounded uppercase tracking-tighter">ID: #{{ lesson.pk }}</span>
+                        <span class="text-xs text-slate-400 font-bold">{{ lesson.created_at|date:"M d" }}</span>
+                    </div>
+
+                    <h2 class="mb-3">
+                        <a href="{% url 'lessons:detail' pk=lesson.pk %}" class="text-2xl font-black text-slate-800 hover:text-amber-600 transition-colors leading-tight block">
+                            {{ lesson.title }}
+                        </a>
+                    </h2>
+
+                    <p class="text-slate-500 text-sm leading-relaxed mb-6">
+                        {{ lesson.description|truncatewords:20 }}
+                    </p>
+                </div>
+
+                <div class="px-8 py-5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="h-8 w-8 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 font-bold text-xs mr-2">
+                            {{ lesson.tutor.username|slice:":1"|upper }}
+                        </div>
+                        <span class="text-xs font-bold text-slate-600">@{{ lesson.tutor.username }}</span>
+                    </div>
+
+                    <a href="{% url 'lessons:detail' pk=lesson.pk %}" class="text-amber-600 font-black text-xs uppercase tracking-widest hover:text-slate-800 transition-colors">
+                        View →
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-span-full py-20 text-center bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                <div class="text-slate-300 mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-500">The library is currently empty.</h3>
+                <p class="text-slate-400 mt-1">Check back later for new academic content.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

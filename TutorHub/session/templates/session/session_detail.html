@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Session - {{ lesson.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-4">
+    <div class="bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
+
+        <div class="flex justify-between items-start mb-6 pb-6 border-b border-gray-100">
+            <div>
+                <h1 class="text-3xl font-black mb-2" style="color: var(--color-secondary);">{{ lesson.title }}</h1>
+                <p class="text-gray-500 font-bold uppercase tracking-widest text-xs">
+                    Started: {{ session.start_time|date:"F d, Y - g:i A" }}
+                </p>
+                {% if session.completed %}
+                <p class="font-bold mt-2" style="color: var(--color-secondary);">✓ Completed: {{ session.end_time|date:"F d, Y - g:i A" }}</p>
+                {% else %}
+                <p class="font-bold mt-2" style="color: var(--color-primary);">⏳ In Progress</p>
+                {% endif %}
+            </div>
+
+            {% if not session.completed %}
+            <a href="{% url 'session:complete' session.pk %}"
+               class="px-6 py-3 rounded-full shadow-lg transform hover:-translate-y-1 transition-all font-black uppercase text-sm"
+               style="background-color: var(--color-primary); color: var(--color-secondary);">
+                Complete Session
+            </a>
+            {% endif %}
+        </div>
+
+        {% if lesson.video_url or lesson.video_file %}
+        <div class="mb-10">
+            <h2 class="text-xl font-black mb-4 uppercase tracking-tighter" style="color: var(--color-secondary);">📹 Video Lesson</h2>
+
+            {% if lesson.video_url %}
+                {% with embed_url=lesson.get_embed_url %}
+                    {% if embed_url %}
+                    <div class="relative bg-black rounded-2xl overflow-hidden shadow-2xl border-4" style="padding-bottom: 56.25%; height: 0; border-color: var(--color-secondary);">
+                        <iframe
+                            src="{{ embed_url }}"
+                            class="absolute top-0 left-0 w-full h-full"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                    {% else %}
+                    <div class="rounded-2xl p-12 text-center border-2 border-dashed" style="background-color: var(--color-bg); border-color: var(--color-primary);">
+                        <div class="text-6xl mb-4">🎥</div>
+                        <h3 class="text-xl font-black mb-2" style="color: var(--color-secondary);">Video Unavailable</h3>
+                        <p class="text-gray-600 mb-4 italic">The link appears invalid or restricted.</p>
+                        <a href="{{ lesson.video_url }}" target="_blank" rel="noopener" class="font-bold underline" style="color: var(--color-secondary);">
+                            Try Opening in YouTube →
+                        </a>
+                    </div>
+                    {% endif %}
+                {% endwith %}
+
+            {% elif lesson.video_file %}
+                <div class="bg-black rounded-2xl overflow-hidden shadow-2xl border-4" style="border-color: var(--color-secondary);">
+                    <video controls class="w-full" controlsList="nodownload">
+                        <source src="{{ lesson.video_file.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="mb-10 rounded-2xl p-6 border border-gray-100" style="background-color: var(--color-bg);">
+            <h2 class="text-xl font-black mb-3 flex items-center" style="color: var(--color-secondary);">
+                <span class="mr-3 text-2xl">📖</span> Lesson Overview
+            </h2>
+            <div class="leading-relaxed font-medium" style="color: var(--color-secondary); opacity: 0.8;">
+                {{ lesson.description|linebreaks }}
+            </div>
+        </div>
+
+        {% if lesson.quiz_set.all %}
+        <div class="mb-10">
+            <h2 class="text-xl font-black mb-4 flex items-center" style="color: var(--color-secondary);">
+                <span class="mr-3 text-2xl">📝</span> Quizzes & Assessments
+            </h2>
+            <div class="space-y-4">
+                {% for quiz in lesson.quiz_set.all %}
+                <div class="bg-white border-2 rounded-2xl p-5 flex justify-between items-center hover:shadow-xl transition transform hover:-translate-y-1" style="border-color: var(--color-primary);">
+                    <div>
+                        <span class="font-black text-lg" style="color: var(--color-secondary);">{{ quiz.title }}</span>
+                        <p class="text-xs font-bold uppercase tracking-widest mt-1 opacity-50">Test your knowledge</p>
+                    </div>
+                    <a href="{% url 'quizzes:take' quiz.pk %}"
+                       class="px-6 py-3 rounded-full font-black text-sm uppercase shadow-md transition-all"
+                       style="background-color: var(--color-secondary); color: var(--color-primary);">
+                        Take Quiz →
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="flex gap-4 mt-8 flex-wrap pt-8 border-t border-gray-100">
+            {% if not session.completed %}
+            <a href="{% url 'session:complete' session.pk %}"
+               class="px-8 py-3 rounded-full font-black shadow-md transition-all hover:scale-105"
+               style="background-color: var(--color-primary); color: var(--color-secondary);">
+                ✓ Mark as Complete
+            </a>
+            {% endif %}
+
+            <a href="{% url 'lessons:detail' lesson.pk %}" class="px-6 py-3 rounded-full font-bold bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all">
+                ← Back to Lesson
+            </a>
+
+            <a href="{% url 'session:list' %}" class="px-6 py-3 rounded-full font-bold transition-all" style="border: 2px solid var(--color-secondary); color: var(--color-secondary);">
+                My Sessions
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

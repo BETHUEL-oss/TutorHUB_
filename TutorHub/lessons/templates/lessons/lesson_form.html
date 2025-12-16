@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto py-10 px-6">
+    <nav class="text-sm font-bold text-slate-500 mb-2 uppercase tracking-widest">
+        Lessons / {% if view.object %}Edit Lesson{% else %}New Lesson{% endif %}
+    </nav>
+
+    <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+        <div class="bg-slate-800 p-6">
+            <h2 class="text-2xl font-black text-amber-400">Lesson Planner</h2>
+            <p class="text-slate-300 text-sm">Fill in the details for your new curriculum module.</p>
+        </div>
+
+        <form method="post" class="p-8 space-y-6">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="flex flex-col">
+                    <label class="font-black text-slate-700 mb-2 text-sm uppercase tracking-tight">
+                        {{ field.label }}
+                    </label>
+                    <div class="focus-within:ring-2 focus-within:ring-amber-500 rounded-xl transition-all">
+                        {# If you are using Tailwind, ensure the field has styling #}
+                        {{ field }}
+                    </div>
+                    {% if field.help_text %}
+                        <p class="text-xs text-slate-400 mt-1 italic">{{ field.help_text }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div class="flex items-center justify-end space-x-4 pt-6 border-t border-slate-100">
+                <a href="{% url 'lessons:list' %}" class="text-slate-500 font-bold hover:text-slate-800">Cancel</a>
+                <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-black px-8 py-3 rounded-full shadow-lg transform hover:-translate-y-1 transition-all">
+                    Save Lesson
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+do the same for this. dont change the logic of the code just implement the styles

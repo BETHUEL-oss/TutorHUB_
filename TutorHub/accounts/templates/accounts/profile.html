@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - TutorHub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-900 py-12 px-4">
+    <div class="max-w-4xl mx-auto">
+        <!-- Profile Header -->
+        <div class="bg-slate-800 rounded-2xl shadow-2xl overflow-hidden border border-slate-700">
+            <div class="h-32 bg-gradient-to-r from-yellow-500 to-yellow-600"></div>
+
+            <div class="px-8 pb-8">
+                <!-- Profile Picture & Basic Info -->
+                <div class="flex items-end gap-6 -mt-16 mb-6">
+                    {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="w-32 h-32 rounded-full object-cover border-4 border-slate-800 shadow-xl">
+                    {% else %}
+                        <div class="w-32 h-32 rounded-full bg-slate-700 border-4 border-slate-800 shadow-xl flex items-center justify-center">
+                            <svg class="w-16 h-16 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                        </div>
+                    {% endif %}
+
+                    <div class="flex-1 pb-2">
+                        <h1 class="text-3xl font-black text-white mb-1">
+                            {{ user.get_full_name|default:user.username }}
+                        </h1>
+                        <p class="text-yellow-500 font-bold">@{{ user.username }}</p>
+                    </div>
+
+                    <a href="{% url 'accounts:profile_edit' %}" class="bg-yellow-500 hover:bg-yellow-400 text-slate-900 px-6 py-3 rounded-lg font-bold uppercase tracking-wider transition-all mb-2">
+                        Edit Profile
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-slate-900 rounded-xl p-4 border border-slate-700 text-center">
+                        <p class="text-xs uppercase tracking-widest text-slate-500 mb-1">Account Type</p>
+                        <p class="text-white font-bold text-lg">
+                            {% if user.user_type == 'tutor' %}
+                                🎓 Tutor
+                            {% else %}
+                                📚 Student
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="bg-slate-900 rounded-xl p-4 border border-slate-700 text-center">
+                        <p class="text-xs uppercase tracking-widest text-slate-500 mb-1">Email</p>
+                        <p class="text-white font-semibold text-sm">{{ user.email }}</p>
+                    </div>
+                    <div class="bg-slate-900 rounded-xl p-4 border border-slate-700 text-center">
+                        <p class="text-xs uppercase tracking-widest text-slate-500 mb-1">Joined</p>
+                        <p class="text-white font-bold">{{ user.date_joined|date:"M Y" }}</p>
+                    </div>
+                </div>
+
+                <!-- Bio -->
+                {% if user.bio %}
+                <div class="bg-slate-900 rounded-xl p-6 border border-slate-700">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">About</h3>
+                    <p class="text-slate-300 leading-relaxed">{{ user.bio|linebreaks }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="mt-6 flex gap-4">
+            <a href="{% url 'accounts:dashboard' %}" class="flex-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl p-4 text-center transition-all">
+                <span class="text-white font-semibold">Dashboard</span>
+            </a>
+            <a href="{% url 'accounts:logout' %}" class="flex-1 bg-slate-800 hover:bg-red-900 border border-slate-700 hover:border-red-700 rounded-xl p-4 text-center transition-all">
+                <span class="text-white font-semibold">Logout</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

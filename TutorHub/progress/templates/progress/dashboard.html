@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Progress Dashboard - TutorHub{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-10 px-4">
+    <div class="mb-10 border-b-4 border-amber-500 pb-6">
+        <h1 class="text-4xl font-black text-slate-800 tracking-tight">Academic <span class="text-amber-500 italic">Progress</span></h1>
+        <p class="text-slate-500 font-medium uppercase tracking-widest text-xs mt-1">Student Performance Tracking</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center space-x-4">
+            <div class="bg-amber-100 p-4 rounded-2xl text-amber-600 font-black text-xl">
+                {{ object.progress_percentage }}%
+            </div>
+            <div>
+                <p class="text-xs font-black text-slate-400 uppercase tracking-tighter">Overall Completion</p>
+                <div class="w-full bg-slate-100 h-2 rounded-full mt-1">
+                    <div class="bg-amber-500 h-2 rounded-full" style="width: {{ object.progress_percentage }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-slate-800 p-6 rounded-3xl shadow-lg flex items-center space-x-4">
+            <div class="bg-slate-700 p-4 rounded-2xl text-amber-400 font-black text-xl">
+                {{ daily_sessions }}
+            </div>
+            <div>
+                <p class="text-xs font-black text-slate-400 uppercase tracking-tighter">Daily Sessions</p>
+                <p class="text-white font-bold text-sm">Active Participation</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+            <p class="text-xs font-black text-slate-400 uppercase tracking-tighter mb-1">Instructor Notes</p>
+            <p class="text-slate-600 text-sm italic">"{{ object.notes|default:"No updates yet." }}"</p>
+        </div>
+    </div>
+
+    <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl mb-10">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-lg font-black text-slate-800 uppercase tracking-tight">Learning Velocity</h2>
+            <span class="text-xs font-bold text-slate-400 bg-slate-50 px-3 py-1 rounded-full border border-slate-100">Live Data Feed</span>
+        </div>
+
+        <div class="relative h-80">
+            <canvas id="progressChart"></canvas>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a href="{% url 'progress:report' %}" class="inline-flex items-center bg-slate-800 hover:bg-slate-900 text-amber-400 font-black px-10 py-4 rounded-2xl shadow-lg transform hover:-translate-y-1 transition-all uppercase tracking-widest text-sm">
+            View Full Report Card
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 2v-6m0 10v4a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m3 4h3m-6 4h6" />
+            </svg>
+        </a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const chartData = {{ chart_data|safe }};
+    const ctx = document.getElementById('progressChart').getContext('2d');
+
+    // Customize chart colors for School Theme
+    chartData.datasets.forEach(dataset => {
+        dataset.borderColor = '#d97706'; // Amber-600
+        dataset.backgroundColor = 'rgba(217, 119, 6, 0.1)';
+        dataset.pointBackgroundColor = '#1e293b'; // Slate-800
+        dataset.tension = 0.4; // Makes the line "smooth"
+        dataset.fill = true;
+    });
+
+    new Chart(ctx, {
+        type: 'line',
+        data: chartData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: '#f1f5f9' },
+                    ticks: { font: { weight: 'bold' }, color: '#94a3b8' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { weight: 'bold' }, color: '#94a3b8' }
+                }
+            },
+            animation: { duration: 2000, easing: 'easeOutQuart' }
+        }
+    });
+</script>
+{% endblock %}

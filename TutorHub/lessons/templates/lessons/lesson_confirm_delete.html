@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Lesson - TutorHub{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-[60vh] px-4">
+    <div class="max-w-md w-full">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+
+            <div class="bg-slate-800 p-8 text-center border-b-4 border-red-500">
+                <div class="inline-block p-3 bg-red-100 rounded-full mb-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-black text-white italic">Confirm <span class="text-amber-400">Removal</span></h1>
+                <p class="text-slate-400 text-xs uppercase tracking-widest font-bold mt-1">Academic Records Management</p>
+            </div>
+
+            <div class="p-8 text-center">
+                <p class="text-slate-600 mb-2">You are about to permanently remove:</p>
+                <h2 class="text-xl font-black text-slate-800 bg-amber-50 py-2 px-4 rounded-lg border border-amber-100 inline-block mb-8">
+                    "{{ object.title }}"
+                </h2>
+
+                <p class="text-sm text-slate-400 italic mb-8">
+                    Note: This action cannot be undone. All student progress associated with this lesson will be lost.
+                </p>
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-4 rounded-xl shadow-lg transform hover:-translate-y-0.5 transition-all uppercase tracking-widest">
+                        Confirm Delete
+                    </button>
+
+                    <a href="{% url 'lessons:detail' pk=object.pk %}" class="block w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-4 rounded-xl transition-all uppercase tracking-widest border border-slate-200">
+                        Keep Lesson
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-center space-x-2">
+            <div class="h-1 w-8 bg-red-500 rounded-full"></div>
+            <div class="h-1 w-4 bg-slate-300 rounded-full"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

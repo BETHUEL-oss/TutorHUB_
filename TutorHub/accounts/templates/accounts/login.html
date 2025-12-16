@@ -1,0 +1,80 @@
+{% load static %}
+{% load tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TutorHub{% endblock %}</title>
+    <link href="{%  static 'css/output.css' %}" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+<!--    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>  &lt;!&ndash; For progress charts &ndash;&gt;-->
+    <link rel="stylesheet" href="{% static 'theme/main.css' %}">
+    {% tailwind_css %}
+</head>
+<body>
+<div class="flex items-center justify-center min-h-[80vh] px-4">
+    <div class="max-w-md w-full">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+
+            <div class="bg-slate-800 py-8 px-6 text-center border-b-4 border-amber-500">
+                <h2 class="text-3xl font-black text-white tracking-tight">
+                    Tutor<span class="text-amber-400">Hub</span>
+                </h2>
+                <p class="text-slate-400 text-sm mt-1 uppercase tracking-widest font-bold">Academic Portal</p>
+            </div>
+
+            <div class="p-8">
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                        <div class="p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded">
+                            Invalid username or password. Please try again.
+                        </div>
+                    {% endif %}
+
+                    <div class="space-y-4">
+                        {% for field in form %}
+                            <div class="flex flex-col">
+                                <label class="text-xs font-black text-slate-500 uppercase tracking-wider mb-1 ml-1">
+                                    {{ field.label }}
+                                </label>
+                                <div class="relative">
+                                    {# Django default form rendering - Tailwind will style these via input.css or DaisyUI #}
+                                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl focus-within:ring-2 focus-within:ring-amber-500 focus-within:border-amber-500 transition-all">
+                                        {{ field }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-amber-400 font-black py-4 rounded-xl shadow-lg transform hover:-translate-y-0.5 transition-all uppercase tracking-widest">
+                        Log In
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+                    <p class="text-slate-500 text-sm">
+                        New to the Hub?
+                        <a href="{% url 'accounts:register' %}" class="text-amber-600 font-bold hover:underline ml-1">
+                            Create a Student/Tutor Account
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-center space-x-2">
+            <div class="h-1 w-8 bg-amber-400 rounded-full"></div>
+            <div class="h-1 w-4 bg-slate-300 rounded-full"></div>
+            <div class="h-1 w-4 bg-slate-300 rounded-full"></div>
+        </div>
+    </div>
+</div>
+</body>
