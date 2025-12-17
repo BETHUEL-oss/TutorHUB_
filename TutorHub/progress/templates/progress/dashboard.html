@@ -13,29 +13,29 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
         <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center space-x-4">
             <div class="bg-amber-100 p-4 rounded-2xl text-amber-600 font-black text-xl">
-                {{ object.progress_percentage }}%
+                {{ progress.progress_percentage }}%
             </div>
             <div>
                 <p class="text-xs font-black text-slate-400 uppercase tracking-tighter">Overall Completion</p>
                 <div class="w-full bg-slate-100 h-2 rounded-full mt-1">
-                    <div class="bg-amber-500 h-2 rounded-full" style="width: {{ object.progress_percentage }}%"></div>
+                    <div class="bg-amber-500 h-2 rounded-full" style="width: {{ progress.progress_percentage }}%"></div>
                 </div>
             </div>
         </div>
 
         <div class="bg-slate-800 p-6 rounded-3xl shadow-lg flex items-center space-x-4">
             <div class="bg-slate-700 p-4 rounded-2xl text-amber-400 font-black text-xl">
-                {{ daily_sessions }}
+                {{ progress.completed_sessions }}
             </div>
             <div>
-                <p class="text-xs font-black text-slate-400 uppercase tracking-tighter">Daily Sessions</p>
-                <p class="text-white font-bold text-sm">Active Participation</p>
+                <p class="text-xs font-black text-slate-400 uppercase tracking-tighter">Completed Sessions</p>
+                <p class="text-white font-bold text-sm">Total Achievements</p>
             </div>
         </div>
 
         <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
             <p class="text-xs font-black text-slate-400 uppercase tracking-tighter mb-1">Instructor Notes</p>
-            <p class="text-slate-600 text-sm italic">"{{ object.notes|default:"No updates yet." }}"</p>
+            <p class="text-slate-600 text-sm italic">"{{ progress.notes|default:"Keep up the great work!" }}"</p>
         </div>
     </div>
 
@@ -47,6 +47,36 @@
 
         <div class="relative h-80">
             <canvas id="progressChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Sessions -->
+    <div class="bg-white p-8 rounded-3xl border border-slate-200 shadow-xl mb-10">
+        <h2 class="text-lg font-black text-slate-800 uppercase tracking-tight mb-6">Recent Activity</h2>
+        <div class="space-y-4">
+            {% for session in sessions %}
+            <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 hover:border-amber-500 transition">
+                <div class="flex items-center space-x-4">
+                    <div class="{% if session.completed %}bg-amber-100 text-amber-600{% else %}bg-slate-200 text-slate-600{% endif %} w-12 h-12 rounded-full flex items-center justify-center font-black">
+                        {% if session.completed %}✓{% else %}⏳{% endif %}
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-800">{{ session.lesson.title }}</p>
+                        <p class="text-xs text-slate-500 uppercase tracking-wider">{{ session.start_time|date:"M d, Y" }}</p>
+                    </div>
+                </div>
+                <a href="{% url 'session:detail' session.pk %}" class="bg-slate-800 hover:bg-slate-900 text-amber-400 font-bold px-6 py-2 rounded-xl text-sm uppercase tracking-wider transition">
+                    {% if session.completed %}Review{% else %}Continue{% endif %}
+                </a>
+            </div>
+            {% empty %}
+            <div class="text-center py-8 text-slate-400">
+                <p class="font-medium">No sessions yet. Start your learning journey!</p>
+                <a href="{% url 'lessons:list' %}" class="inline-block mt-4 bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-3 rounded-xl uppercase tracking-wider transition">
+                    Browse Lessons
+                </a>
+            </div>
+            {% endfor %}
         </div>
     </div>
 
@@ -86,7 +116,6 @@
             scales: {
                 y: {
                     beginAtZero: true,
-                    max: 100,
                     grid: { color: '#f1f5f9' },
                     ticks: { font: { weight: 'bold' }, color: '#94a3b8' }
                 },

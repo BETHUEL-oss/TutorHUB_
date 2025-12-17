@@ -94,3 +94,10 @@ class SessionCompleteView(LoginRequiredMixin, View):
 
         progress.notes = f"Updated after completing session. Completion rate: {progress.progress_percentage:.1f}%"
         progress.save()
+
+    def update_progress(self, user):
+        from progress.models import Progress
+
+        # Get or create progress for the student
+        progress, created = Progress.objects.get_or_create(student=user)
+        progress.update_progress()
